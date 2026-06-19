@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meridian — Life Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- TOP RAIL — greeting / clock / theme toggle -->
+  <header class="top-rail">
+    <div class="top-rail__left">
+      <span id="greeting" class="greeting"></span>
+      <div class="clock-block">
+        <time id="clock-time" class="clock-time"></time>
+        <span id="clock-date" class="clock-date"></span>
+      </div>
+    </div>
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle colour theme">
+      <span class="theme-toggle__track" aria-hidden="true">
+        <span class="theme-toggle__thumb"></span>
+      </span>
+      <span class="theme-toggle__label" id="themeLabel">Dark</span>
+    </button>
+  </header>
+
+  <!-- MAIN BENTO GRID -->
+  <main class="dashboard">
+
+    <!-- COLUMN A: wide left — Tasks -->
+    <section class="panel panel--todos" aria-labelledby="tasks-heading">
+      <header class="panel__header">
+        <h2 class="panel__title" id="tasks-heading">Tasks</h2>
+        <div class="sort-controls" role="group" aria-label="Sort tasks">
+          <button class="sort-btn active" data-sort="status" aria-pressed="true">Status</button>
+          <button class="sort-btn" data-sort="alpha" aria-pressed="false">A–Z</button>
+          <button class="sort-btn" data-sort="created" aria-pressed="false">Recent</button>
+        </div>
+      </header>
+
+      <form class="task-form" id="taskForm" novalidate>
+        <div class="field-group">
+          <label class="field-label" for="taskInput">New task</label>
+          <div class="input-row">
+            <input
+              class="text-input"
+              id="taskInput"
+              type="text"
+              placeholder="What needs doing?"
+              autocomplete="off"
+              maxlength="120"
+            />
+            <button class="btn btn--primary" type="submit" aria-label="Add task">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </button>
+          </div>
+          <span class="field-error" id="taskError" role="alert" aria-live="polite"></span>
+        </div>
+      </form>
+
+      <ul class="task-list" id="taskList" aria-label="Task items" aria-live="polite"></ul>
+
+      <div class="empty-state" id="taskEmpty" hidden>
+        <svg width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <rect x="8" y="6" width="24" height="28" rx="3" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M14 14h12M14 20h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <p>No tasks yet. Add one above.</p>
+      </div>
+    </section>
+
+    <!-- COLUMN B: right stack -->
+    <div class="right-stack">
+
+      <!-- Pomodoro Timer -->
+      <section class="panel panel--pomodoro" aria-labelledby="focus-heading">
+        <header class="panel__header">
+          <h2 class="panel__title" id="focus-heading">Focus</h2>
+          <span class="pomo-status" id="pomoStatus">Ready</span>
+        </header>
+
+        <!-- Duration picker — disabled while running -->
+        <div class="pomo-duration" id="pomoDuration" role="group" aria-label="Timer duration">
+          <button class="pomo-dur-btn active" data-min="25" aria-pressed="true">25m</button>
+          <button class="pomo-dur-btn" data-min="50" aria-pressed="false">50m</button>
+          <button class="pomo-dur-btn" data-min="90" aria-pressed="false">90m</button>
+          <button class="pomo-dur-btn" id="pomoCustomBtn" data-min="" aria-pressed="false">Custom</button>
+        </div>
+
+        <!-- MM:SS spinner — hidden until Custom chip pressed -->
+        <div class="pomo-spinner-wrap" id="pomoSpinnerWrap">
+        <div class="pomo-spinner" id="pomoSpinner" role="group" aria-label="Set timer minutes and seconds" aria-hidden="true">
+          <!-- Minutes -->
+          <div class="pomo-spinner__col">
+            <button class="pomo-spinner__btn" id="spMinUp" aria-label="Increase minutes">
+              <svg width="12" height="8" viewBox="0 0 12 8" fill="none" aria-hidden="true"><path d="M1 7l5-5 5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <span class="pomo-spinner__val active" id="spMin" tabindex="0" aria-label="minutes">25</span>
+            <button class="pomo-spinner__btn" id="spMinDn" aria-label="Decrease minutes">
+              <svg width="12" height="8" viewBox="0 0 12 8" fill="none" aria-hidden="true"><path d="M1 1l5 5 5-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+          <span class="pomo-spinner__sep" aria-hidden="true">:</span>
+          <!-- Seconds -->
+          <div class="pomo-spinner__col">
+            <button class="pomo-spinner__btn" id="spSecUp" aria-label="Increase seconds">
+              <svg width="12" height="8" viewBox="0 0 12 8" fill="none" aria-hidden="true"><path d="M1 7l5-5 5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <span class="pomo-spinner__val" id="spSec" tabindex="0" aria-label="seconds">00</span>
+            <button class="pomo-spinner__btn" id="spSecDn" aria-label="Decrease seconds">
+              <svg width="12" height="8" viewBox="0 0 12 8" fill="none" aria-hidden="true"><path d="M1 1l5 5 5-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+        </div>
+        </div><!-- /.pomo-spinner-wrap -->
+        <div class="pomo-display-wrap" aria-hidden="true">
+          <svg viewBox="0 0 100 100" class="pomo-ring__svg">
+            <circle cx="50" cy="50" r="44" class="pomo-ring__track"/>
+            <circle cx="50" cy="50" r="44" class="pomo-ring__fill" id="pomoRing"/>
+          </svg>
+          <div class="pomo-display">
+            <time id="pomoTime" class="pomo-time">25:00</time>
+          </div>
+        </div>
+        <p class="sr-only" aria-live="polite" aria-atomic="true" id="pomoSR">Timer at 25:00. Ready.</p>
+        <div class="pomo-controls" role="group" aria-label="Timer controls">
+          <button class="btn btn--ghost" id="pomoReset" aria-label="Reset timer">
+            <svg width="15" height="15" viewBox="0 0 15 15" fill="none" aria-hidden="true">
+              <path d="M2 7.5a5.5 5.5 0 1 1 1.1 3.3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              <path d="M2 4.5v3h3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Reset
+          </button>
+          <button class="btn btn--primary pomo-main-btn" id="pomoToggle" aria-label="Start timer">
+            <!-- play icon -->
+            <svg class="ico ico--play" width="13" height="13" viewBox="0 0 13 13" fill="currentColor" aria-hidden="true">
+              <path d="M2.5 1.5l9 5-9 5V1.5z"/>
+            </svg>
+            <!-- pause icon -->
+            <svg class="ico ico--pause" width="13" height="13" viewBox="0 0 13 13" fill="currentColor" aria-hidden="true" hidden>
+              <rect x="2" y="1" width="3.5" height="11" rx="1"/>
+              <rect x="7.5" y="1" width="3.5" height="11" rx="1"/>
+            </svg>
+            <span id="pomoToggleLabel">Start</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Quick Links -->
+      <section class="panel panel--links" aria-labelledby="links-heading">
+        <header class="panel__header">
+          <h2 class="panel__title" id="links-heading">Links</h2>
+          <button class="btn btn--ghost btn--sm" id="openLinksModal" aria-label="Manage quick links">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+              <circle cx="7" cy="7" r="1.5" fill="currentColor"/>
+              <circle cx="2" cy="7" r="1.5" fill="currentColor"/>
+              <circle cx="12" cy="7" r="1.5" fill="currentColor"/>
+            </svg>
+            Manage
+          </button>
+        </header>
+        <div class="links-grid" id="linksGrid" aria-label="Quick link bookmarks" role="list"></div>
+        <div class="empty-state empty-state--sm" id="linksEmpty" hidden>
+          <p>No links. Add some via Manage.</p>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- MODAL — Manage Links -->
+  <dialog class="modal" id="linksModal" aria-labelledby="linksModalTitle">
+    <div class="modal__box">
+      <header class="modal__header">
+        <h3 class="modal__title" id="linksModalTitle">Manage Links</h3>
+        <button class="modal__close" id="closeLinksModal" aria-label="Close modal">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <path d="M4 4l10 10M14 4L4 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </header>
+      <form class="link-form" id="linkForm" novalidate>
+        <div class="form-row">
+          <div class="field-group">
+            <label class="field-label" for="linkTitle">Title</label>
+            <input class="text-input" id="linkTitle" type="text" placeholder="GitHub" maxlength="40" />
+          </div>
+          <div class="field-group field-group--grow">
+            <label class="field-label" for="linkUrl">URL</label>
+            <input class="text-input" id="linkUrl" type="url" placeholder="https://github.com" />
+          </div>
+        </div>
+        <span class="field-error" id="linkError" role="alert" aria-live="polite"></span>
+        <button class="btn btn--primary btn--full" type="submit">Add Link</button>
+      </form>
+      <ul class="modal-link-list" id="modalLinkList" aria-label="Saved links"></ul>
+    </div>
+  </dialog>
+
+  <!-- MODAL — Edit Task -->
+  <dialog class="modal" id="editModal" aria-labelledby="editModalTitle">
+    <div class="modal__box modal__box--sm">
+      <header class="modal__header">
+        <h3 class="modal__title" id="editModalTitle">Edit task</h3>
+        <button class="modal__close" id="closeEditModal" aria-label="Close modal">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <path d="M4 4l10 10M14 4L4 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </header>
+      <form id="editForm" novalidate>
+        <div class="field-group">
+          <label class="field-label" for="editInput">Task text</label>
+          <input class="text-input" id="editInput" type="text" maxlength="120" />
+          <span class="field-error" id="editError" role="alert" aria-live="polite"></span>
+        </div>
+        <button class="btn btn--primary btn--full" type="submit" style="margin-top:12px">Save changes</button>
+      </form>
+    </div>
+  </dialog>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
